@@ -102,7 +102,7 @@ private fun PairDeviceScreenContent(
         ) {
             Text(
                 text = buildAnnotatedString {
-                    append("On the other device, open Swing Music and tap ")
+                    append("On the other device, open CajuMusic and tap ")
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("TAP TO SCAN") }
                     if (uiState.username.isNotEmpty()) {
                         append(". It signs in as ")

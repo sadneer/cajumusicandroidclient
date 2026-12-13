@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">Swing Music</string>
-    <string name="media3_notification_channel_name">Swing Music Player</string>
+    <string name="app_name">CajuMusic</string>
+    <string name="media3_notification_channel_name">CajuMusic Player</string>
 </resources>

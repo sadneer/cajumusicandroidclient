@@ -10,9 +10,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.EaseOutQuad
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateFloatAsState
@@ -73,6 +70,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -145,9 +144,6 @@ import com.android.swingmusic.uicomponent.presentation.util.BlurTransformation
 import com.android.swingmusic.uicomponent.presentation.util.formatDuration
 import com.android.swingmusic.uicomponent.presentation.util.getName
 import com.android.swingmusic.uicomponent.presentation.util.getSourceType
-import ir.mahozad.multiplatform.wavyslider.WaveAnimationSpecs
-import ir.mahozad.multiplatform.wavyslider.WaveDirection
-import ir.mahozad.multiplatform.wavyslider.material3.WavySlider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -489,6 +485,17 @@ private fun AnimatedSheetContent(
     val collapseSheet: () -> Unit = {
         coroutineScope.launch { bottomSheetState.bottomSheetState.partialExpand() }
     }
+    val openQueueSheet: () -> Unit = {
+        coroutineScope.launch {
+            queueSheetOffset.animateTo(
+                targetValue = queueExpandedOffset,
+                animationSpec = spring(
+                    dampingRatio = 0.8f,
+                    stiffness = 400f
+                )
+            )
+        }
+    }
 
     if (showTrackMenu) {
         CustomTrackBottomSheet(
@@ -590,10 +597,12 @@ private fun AnimatedSheetContent(
     val imageSize = lerp(INITIAL_IMAGE_SIZE, screenWidthDp, fraction).coerceAtMost(screenWidthDp)
 
     // Image corner radius
-    val imageCornerRadius = lerp(8.dp, 16.dp, effectiveProgress)
+    val imageCornerRadius = lerp(4.dp, 8.dp, effectiveProgress)
 
     // Dynamic top padding to avoid status bar overlay
     val imageTopPadding = lerp(0.dp, systemBarHeight, progress.value)
+    val topBarProgress = ((effectiveProgress - 0.8f) / 0.2f).coerceIn(0f, 1f)
+    val artworkTopPadding = imageTopPadding * (1f - topBarProgress)
 
     // Dynamic spacing between image and content
     val imageContentSpacing = lerp(60.dp, 16.dp, progress.value)
@@ -637,7 +646,6 @@ private fun AnimatedSheetContent(
         else -> MaterialTheme.colorScheme.onSurface
     }
 
-    val animateWave = playbackState == PlaybackState.PLAYING && !isBuffering
     val repeatModeIcon = when (repeatMode) {
         RepeatMode.REPEAT_ONE -> R.drawable.repeat_one
         else -> R.drawable.repeat_all
@@ -718,11 +726,50 @@ private fun AnimatedSheetContent(
                 .fillMaxWidth()
                 .fillMaxHeight()
         ) {
+            AnimatedVisibility(
+                visible = topBarProgress > 0f,
+                enter = fadeIn(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(150))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = systemBarHeight)
+                        .height(48.dp)
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = collapseSheet) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.arrow_downward),
+                            contentDescription = "Recolher player"
+                        )
+                    }
+
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = "TOCANDO AGORA",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        letterSpacing = 1.2.sp
+                    )
+
+                    IconButton(onClick = openQueueSheet) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.play_list),
+                            contentDescription = "Fila"
+                        )
+                    }
+                }
+            }
+
             // Image container with transformation
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = imageTopPadding)
+                    .padding(top = artworkTopPadding)
                     .padding(horizontal = containerPadding)
                     .pointerInput(progress.value < 0.3f, queueProgress < 0.1f) {
                         awaitEachGesture {
@@ -984,8 +1031,9 @@ private fun AnimatedSheetContent(
                                 Column(modifier = Modifier.fillMaxWidth(.78f)) {
                                     Text(
                                         text = track.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontSize = 18.sp,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontSize = 22.sp,
+                                        fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -1008,7 +1056,7 @@ private fun AnimatedSheetContent(
                                                     ),
                                                     text = trackArtist.name,
                                                     maxLines = 1,
-                                                    style = MaterialTheme.typography.bodySmall,
+                                                    style = MaterialTheme.typography.bodyMedium,
                                                     color = MaterialTheme.colorScheme.onSurface.copy(
                                                         alpha = .84f
                                                     ),
@@ -1017,7 +1065,7 @@ private fun AnimatedSheetContent(
                                                 if (index != track.trackArtists.lastIndex) {
                                                     Text(
                                                         text = ", ",
-                                                        style = MaterialTheme.typography.bodySmall,
+                                                        style = MaterialTheme.typography.bodyMedium,
                                                         color = MaterialTheme.colorScheme.onSurface.copy(
                                                             alpha = .84f
                                                         )
@@ -1081,7 +1129,7 @@ private fun AnimatedSheetContent(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(28.dp))
+                            Spacer(modifier = Modifier.height(20.dp))
 
                             // Seek bar
                             Column(modifier = Modifier.padding(horizontal = 24.dp)) {
@@ -1091,8 +1139,10 @@ private fun AnimatedSheetContent(
                                 var isSeeking by remember { mutableStateOf(false) }
                                 var seekValue by remember { mutableFloatStateOf(seekPosition) }
 
-                                WavySlider(
-                                    modifier = Modifier.height(12.dp),
+                                Slider(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(24.dp),
                                     value = if (isSeeking) seekValue else seekPosition,
                                     onValueChange = { value ->
                                         isSeeking = true
@@ -1102,24 +1152,11 @@ private fun AnimatedSheetContent(
                                         onSeekPlayBack(seekValue)
                                         isSeeking = false
                                     },
-                                    waveLength = 32.dp,
-                                    waveHeight = if (animateWave) 8.dp else 0.dp,
-                                    waveVelocity = 16.dp to WaveDirection.HEAD,
-                                    waveThickness = 4.dp,
-                                    trackThickness = 4.dp,
-                                    incremental = false,
-                                    animationSpecs = WaveAnimationSpecs(
-                                        waveHeightAnimationSpec = tween(
-                                            durationMillis = 300,
-                                            easing = FastOutSlowInEasing
-                                        ),
-                                        waveVelocityAnimationSpec = tween(
-                                            durationMillis = 300,
-                                            easing = LinearOutSlowInEasing
-                                        ),
-                                        waveAppearanceAnimationSpec = tween(
-                                            durationMillis = 300,
-                                            easing = EaseOutQuad
+                                    colors = SliderDefaults.colors(
+                                        thumbColor = MaterialTheme.colorScheme.onSurface,
+                                        activeTrackColor = MaterialTheme.colorScheme.onSurface,
+                                        inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(
+                                            alpha = 0.28f
                                         )
                                     )
                                 )
@@ -1164,10 +1201,7 @@ private fun AnimatedSheetContent(
                                     AnimatedImageVector.animatedVectorResource(R.drawable.avd_prev)
                                 IconButton(
                                     modifier = Modifier
-                                        .clip(CircleShape)
-                                        .background(
-                                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = .5f)
-                                        ),
+                                        .size(56.dp),
                                     onClick = {
                                         prevAnimAtEnd = !prevAnimAtEnd
                                         onClickPrev()
@@ -1178,6 +1212,7 @@ private fun AnimatedSheetContent(
                                             animatedImageVector = animatedPrev,
                                             atEnd = prevAnimAtEnd
                                         ),
+                                        modifier = Modifier.size(32.dp),
                                         contentDescription = "Previous"
                                     )
                                 }
@@ -1203,7 +1238,7 @@ private fun AnimatedSheetContent(
                                             Icon(
                                                 modifier = Modifier
                                                     .padding(horizontal = 5.dp)
-                                                    .size(70.dp),
+                                                    .size(64.dp),
                                                 painter = painterResource(id = playbackStateIcon),
                                                 tint = if (isBuffering)
                                                     MaterialTheme.colorScheme.onErrorContainer.copy(
@@ -1218,17 +1253,16 @@ private fun AnimatedSheetContent(
                                         } else {
                                             Box(
                                                 modifier = Modifier
-                                                    .height(70.dp)
-                                                    .width(80.dp)
-                                                    .clip(RoundedCornerShape(32))
-                                                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                                                    .size(72.dp)
+                                                    .clip(CircleShape)
+                                                    .background(MaterialTheme.colorScheme.onSurface),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 val animatedPlayPauseLarge =
                                                     AnimatedImageVector.animatedVectorResource(R.drawable.avd_play_pause)
                                                 Icon(
-                                                    modifier = Modifier.size(44.dp),
-                                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                    modifier = Modifier.size(40.dp),
+                                                    tint = MaterialTheme.colorScheme.surface,
                                                     painter = rememberAnimatedVectorPainter(
                                                         animatedImageVector = animatedPlayPauseLarge,
                                                         atEnd = playbackState == PlaybackState.PLAYING
@@ -1267,7 +1301,8 @@ private fun AnimatedSheetContent(
                                             animatedImageVector = animatedNext,
                                             atEnd = nextAnimAtEnd
                                         ),
-                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.size(32.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface,
                                         contentDescription = "Next"
                                     )
                                 }
@@ -1383,24 +1418,6 @@ private fun AnimatedSheetContent(
                                         MaterialTheme.colorScheme.onSurface.copy(alpha = .3f)
                                     else MaterialTheme.colorScheme.onSurface,
                                     contentDescription = "Repeat"
-                                )
-                            }
-
-                            // Queue icon - triggers queue sheet
-                            IconButton(onClick = {
-                                coroutineScope.launch {
-                                    queueSheetOffset.animateTo(
-                                        targetValue = queueExpandedOffset,
-                                        animationSpec = spring(
-                                            dampingRatio = 0.8f,
-                                            stiffness = 400f
-                                        )
-                                    )
-                                }
-                            }) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.play_list),
-                                    contentDescription = "Queue"
                                 )
                             }
 

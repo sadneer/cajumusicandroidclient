@@ -69,7 +69,6 @@ espresso = "3.6.1"
 # Third Party
 qrKit = "3.0.7"
 chucker = "4.0.0"
-wavySlider = "2.2.0"
 
 [libraries]
 # AndroidX Core
@@ -152,7 +151,6 @@ androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espres
 qr-kit = { group = "network.chaintech", name = "qr-kit", version.ref = "qrKit" }
 chucker-library = { group = "com.github.chuckerteam.chucker", name = "library", version.ref = "chucker" }
 chucker-library-no-op = { group = "com.github.chuckerteam.chucker", name = "library-no-op", version.ref = "chucker" }
-wavy-slider = { group = "ir.mahozad.multiplatform", name = "wavy-slider", version.ref = "wavySlider" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

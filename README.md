@@ -1,38 +1,42 @@
-<div align="center" style="display: flex; justify-content: center; align-items: center;">
-  <img class="lo" src='.github/images/logo-fill.light.svg' style="height: 4rem">
-</div>
-<div align="center" style="font-size: 2rem"><b>Swing Music Android Client</b></div>
+# CajuMusic Android
 
-<div align="center"><b><sub><code>v2.1.0</code></sub></b></div>
+Cliente Android para reproduzir músicas de um servidor CajuMusic.
 
-**<div align="center" style="padding-top: 1.25rem">[Download](https://github.com/swingmx/android/releases) • <a href="https://github.com/sponsors/swingmx" target="_blank">Sponsor Us ❤️</a> • [Swing Music Docs](https://swingmx.com/guide/introduction.html) • [r/SwingMusicApp](https://www.reddit.com/r/SwingMusicApp)</div>**
+## Recursos
 
-##
+- Reprodução e controle da fila
+- Visualização de pastas, álbuns e artistas
+- Busca de faixas, álbuns e artistas
+- Letras quando disponíveis no servidor
+- Player redesenhado com barra de progresso discreta e fila acessível
+- Temas Claro, Escuro, Nord, Dracula e Gruvbox
+- Equalizador com bandas e predefinições do Android (compatibilidade depende do dispositivo e da sessão de áudio)
+- Pareamento do dispositivo por QR code
 
-![Image](.github/images/readme.webp)
-This client application allows you to stream music on your Android device from your Swing Music server.
+## Instalação e conexão
 
-### Features
+Baixe o APK na página de [releases do CajuMusic Android](https://github.com/sadneer/cajumusicandroidclient/releases) e instale-o no dispositivo. Na primeira abertura, leia o QR code em `Configurações > Parear dispositivo` no cliente web do CajuMusic ou informe os dados do servidor manualmente.
 
-Below is a list of the currently implemented features:
+## Compilação
 
-- Folders view
-- Playback
-- Albums and Artist view
-- Search Tracks, Albums, Artists
-- Playlists can be viewed in the folder view by enabling the `Show Playlists in folder view` option in `Settings > Folders` in the webclient.
+No Windows, com o Android SDK instalado:
 
-More features will be implemented in the future.
+```powershell
+.\gradlew.bat :app:assembleDebug
+```
 
-### How to use
+O APK de depuração será gerado em `app/build/outputs/apk/debug/`.
 
-Download the app from the [releases page](https://github.com/swingmx/android/releases) and install the APK. When you launch the app, you should be prompted to scan a QR code or enter your server details manually.
+## Testes
 
-You can go to `Settings > Pair device` on the webclient to get the QR code.
+Execute os testes unitários do app e do módulo de autenticação:
 
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :auth:testDebugUnitTest
+```
 
-[![wakatime](https://wakatime.com/badge/user/99206146-a1fc-4be5-adc8-c2351f27ecef/project/018e7aae-f9e9-42e9-99e1-fc381580884d.svg)](https://wakatime.com/badge/user/99206146-a1fc-4be5-adc8-c2351f27ecef/project/018e7aae-f9e9-42e9-99e1-fc381580884d)
+## Créditos e licença
 
-### License
+Este projeto é um fork do [cliente Android Swing Music](https://github.com/swingmx/android). As funcionalidades originais são mantidas; as alterações deste fork incluem a identidade visual CajuMusic, temas e melhorias na experiência do player.
 
-This software is provided to you with terms stated in the AGPLv3 License. Read the full text in the `LICENSE` file located at the root of this repository.
+O código continua distribuído sob a licença AGPL-3.0. Consulte o arquivo `LICENSE`.

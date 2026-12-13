@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -111,7 +112,11 @@ fun ChangelogHost(
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         scrimColor = Color.Black.copy(alpha = .75F),
-        properties = ModalBottomSheetProperties(shouldDismissOnClickOutside = false),
+        properties = ModalBottomSheetProperties(
+            securePolicy = SecureFlagPolicy.Inherit,
+            isFocusable = true,
+            shouldDismissOnBackPress = true
+        ),
     ) {
         ChangelogSheetContent(
             uiState = uiState,
@@ -144,7 +149,7 @@ internal fun ChangelogSheetContent(
             ) {
                 Column(modifier = Modifier.weight(1F)) {
                     Text(
-                        text = if (uiState.isFirstLaunch) "Welcome to Swing Music" else "What's New",
+                        text = if (uiState.isFirstLaunch) "Welcome to CajuMusic" else "What's New",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
                     )

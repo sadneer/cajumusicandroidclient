@@ -294,7 +294,7 @@ object Map {
                 ogTitle = "",
                 playCount = 0,
                 playDuration = 0,
-                title = "Swing Music",
+                title = "CajuMusic",
                 trackCount = 0,
                 type = "",
                 versions = emptyList()

@@ -16,7 +16,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Swing Music"
+rootProject.name = "CajuMusic"
 
 // App Module
 include(":app")

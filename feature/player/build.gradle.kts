@@ -62,9 +62,6 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
-    // Wavy Slider
-    implementation(libs.wavy.slider)
-
     // Hilt DI
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)

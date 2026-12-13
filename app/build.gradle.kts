@@ -67,7 +67,7 @@ android {
         debug {
             isDebuggable = true
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "[Debug]")
+            resValue("string", "app_name", "CajuMusic [Debug]")
         }
         release {
             isMinifyEnabled = true

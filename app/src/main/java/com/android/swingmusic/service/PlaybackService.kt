@@ -11,6 +11,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
@@ -18,6 +19,7 @@ import androidx.media3.session.MediaSessionService
 import com.android.swingmusic.R
 import com.android.swingmusic.auth.data.tokenholder.AuthTokenHolder
 import com.android.swingmusic.auth.domain.repository.AuthRepository
+import com.android.swingmusic.player.audio.AudioEqualizerManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -71,6 +73,16 @@ class PlaybackService : MediaSessionService() {
                 .setWakeMode(C.WAKE_MODE_NETWORK)
                 .build()
 
+            player.addAnalyticsListener(object : AnalyticsListener {
+                override fun onAudioSessionIdChanged(
+                    eventTime: AnalyticsListener.EventTime,
+                    audioSessionId: Int
+                ) {
+                    AudioEqualizerManager.attach(this@PlaybackService, audioSessionId)
+                }
+            })
+            AudioEqualizerManager.attach(this@PlaybackService, player.audioSessionId)
+
             val intent = packageManager.getLaunchIntentForPackage(packageName)
             val pendingIntent = PendingIntent.getActivity(
                 this@PlaybackService, 0, intent, FLAG_IMMUTABLE or FLAG_UPDATE_CURRENT
@@ -102,6 +114,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        AudioEqualizerManager.detach()
         mediaSession?.run {
             player.release()
             this.release()

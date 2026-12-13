@@ -138,6 +138,7 @@ internal fun StatsScreen(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun StatsScreenContent(
     uiState: StatsUiState,
     onEvent: (StatsUiEvent) -> Unit,

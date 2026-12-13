@@ -131,12 +131,12 @@ fun LoginWithQrCode(
                     modifier = Modifier
                         .padding(bottom = 24.dp)
                         .size(60.dp),
-                    painter = painterResource(id = R.drawable.swing_music_logo_outlined),
+                    painter = painterResource(id = R.drawable.cajumusic_logo),
                     contentDescription = "App Logo"
                 )
 
                 val text = buildAnnotatedString {
-                    append("Open Swing Music on the web and go to ")
+                    append("Open CajuMusic on the web and go to ")
                     withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
                         append("\nSettings > Pair device ")
                     }

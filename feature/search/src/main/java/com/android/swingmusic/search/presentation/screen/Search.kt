@@ -156,7 +156,7 @@ private fun Search(
                                 .fillMaxWidth()
                                 .padding(16.dp)
                                 .focusRequester(searchFieldFocus),
-                            placeholder = { Text("search swing music") },
+                            placeholder = { Text("Search CajuMusic") },
                             singleLine = true,
                             maxLines = 1,
                             shape = RoundedCornerShape(12.dp),
